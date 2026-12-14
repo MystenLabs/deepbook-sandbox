@@ -39,7 +39,11 @@ const fail = memberError(MEMBER);
 
 const DEFAULT_IMAGE = "postgres:16-alpine";
 const POSTGRES_PORT = 5432;
-const DEFAULT_HOST_PORT = 5432;
+/** Not 5432: a Postgres installed on the host already owns that port on many
+ *  dev machines, and the clash failed the very first boot. Nothing on the host
+ *  needs this port — the indexer and server reach postgres over the stack
+ *  network — so it only matters for a `psql` from the host. */
+const DEFAULT_HOST_PORT = 15432;
 const DEFAULT_READY_TIMEOUT_MS = 60_000;
 /** In-network DNS alias — keeps the compose-era DSN literal
  *  (`postgresql://…@postgres:5432/deepbook`) working for the sibling
@@ -53,7 +57,7 @@ export const POSTGRES_DB = "deepbook";
 export type PostgresMemberOptions = {
     /** image tag (default postgres:16-alpine; env POSTGRES_IMAGE). */
     image?: string;
-    /** published host port (default 5432 — compose parity; env POSTGRES_HOST_PORT). */
+    /** published host port (default 15432; env POSTGRES_HOST_PORT). */
     hostPort?: number;
     /** Identity of the chain this database indexes (fork rev + checkpoint).
      *  Folded into the container's configHash so changing the fork pin

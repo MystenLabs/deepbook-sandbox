@@ -1,6 +1,7 @@
 {
     "name": "devstack-plugins",
     "private": true,
+    "packageManager": "pnpm@11.29.1",
     "type": "module",
     "description": "Production devstack plugins for the DeepBook sandbox (fork-mode coin funding, etc.).",
     "engines": {

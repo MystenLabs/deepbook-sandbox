@@ -18,7 +18,7 @@ stack as a devstack member:
 | Member                | Runs as    | What it does                                                                        |
 | --------------------- | ---------- | ----------------------------------------------------------------------------------- |
 | **sui-fork**          | container  | The forked mainnet chain (gRPC; RPC port is brokered, not fixed)                    |
-| **postgres**          | container  | Database for the indexer (port 5432)                                                |
+| **postgres**          | container  | Database for the indexer (port 15432)                                               |
 | **indexer**           | container  | Ingests DeepBook events from the fork into Postgres                                 |
 | **server**            | container  | DeepBook REST API on :9008 (Postgres-backed endpoints; live-RPC ones degraded¹)     |
 | **trade-sim**         | in-process | Continuous self-fills strictly inside each pool's real spread — keeps prices live   |
@@ -45,7 +45,10 @@ been removed from the repo.
 ## Prerequisites
 
 - **Docker Desktop** — allocate at least 8 GB of memory
-- **Node.js 24+** and **pnpm**
+- **Node.js 24+** and **pnpm 9.7+** — the repo pins pnpm 11 through
+  `packageManager`, and pnpm 9.7 or newer (or Corepack) switches to it by itself
+- **Free ports 9000 and 9123** — devstack's router publishes these on
+  `127.0.0.1` and they cannot be changed, so stop any local Sui node first
 - **(Optional) Sui CLI** — only for working on the Move code in the submodule
 - **(Optional) pre-commit** — `brew install pre-commit` for the git hooks
 
@@ -76,7 +79,7 @@ Once it's up:
 | devstack dashboard | http://api.deepbook-sandbox.devstack-plugins.localhost:9810 (stack status, DeepBook panel)    |
 | DeepBook REST API  | [http://localhost:9008](http://localhost:9008)                                                |
 | Sandbox API        | [http://localhost:9009](http://localhost:9009) (`/manifest`, `/faucet`)                       |
-| Postgres           | `localhost:5432`                                                                              |
+| Postgres           | `localhost:15432`                                                                             |
 
 The fork's RPC port is **brokered** (random per boot) — the dashboard reaches
 it through its own `/api/sui` proxy; scripts resolve it with
