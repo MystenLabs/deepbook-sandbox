@@ -4,13 +4,12 @@
 // the oracle-service hostService (SEDEFI-317) and the create-sandbox-pool
 // action (SEDEFI-324) — both are additive when they land.
 //
-// Image precedence (same policy as scripts/dashboard-up.mjs): prebuilt pull
-// (DEVSTACK_SUI_FORK_IMAGE) > patched build context (FORK_IMAGE_CONTEXT, or the
-// default spike path when present) > devstack's default source build. A STOCK
-// fork survives boot-and-teardown checks but crashes seconds after boot once
-// dashboard faucet requests or the `remainingDeep` balance-read Effect hit
-// donor-coin access — use the patched image for real faucet usage (see README
-// "Known blocker").
+// Image precedence: prebuilt pull (DEVSTACK_SUI_FORK_IMAGE) > another build
+// context (FORK_IMAGE_CONTEXT) > the committed patched context
+// (sandbox/docker/sui-fork-patched, built on first boot and cached). The stack
+// never falls back to devstack's STOCK fork build: a stock fork crashes
+// seconds after boot once the funding members touch donor coins (see
+// docker/sui-fork-patched/README.md).
 
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -56,34 +55,13 @@ const FORK_REV = process.env.SUI_FORK_REV ?? "16f1402387c7ce0f9310e57610428efec9
 const checkpoint = resolveForkCheckpoint(process.env.FORK_CHECKPOINT);
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const DEFAULT_PATCHED_CONTEXT = resolve(
-    HERE,
-    "..",
-    "scripts",
-    "spikes",
-    "devstack-funding",
-    ".fork-patched",
-    "images",
-);
+const PATCHED_FORK_CONTEXT = resolve(HERE, "..", "docker", "sui-fork-patched");
 const pulled = process.env.DEVSTACK_SUI_FORK_IMAGE?.trim();
-const ctx =
-    process.env.FORK_IMAGE_CONTEXT?.trim() ||
-    (existsSync(join(DEFAULT_PATCHED_CONTEXT, "sui-fork", "Dockerfile"))
-        ? DEFAULT_PATCHED_CONTEXT
-        : undefined);
-let imageOpt: { image?: { pull: string } | { build: { context: string; dockerfile: string } } } =
-    {};
-if (pulled) imageOpt = { image: { pull: pulled } };
-else if (ctx) imageOpt = { image: { build: { context: ctx, dockerfile: "sui-fork/Dockerfile" } } };
-else
-    console.error(
-        "devstack.config: no patched fork image found — falling back to devstack's default " +
-            "(STOCK) fork build. A stock fork survives boot-and-teardown checks (pnpm smoke) " +
-            "but crashes seconds after boot once the funding members touch donor coins, and " +
-            "any DEEP/USDC execution aborts it. Build the patched image " +
-            "(scripts/spikes/devstack-funding/build-patched-fork.sh) or set " +
-            "DEVSTACK_SUI_FORK_IMAGE / FORK_IMAGE_CONTEXT for a usable stack.",
-    );
+const ctx = process.env.FORK_IMAGE_CONTEXT?.trim() || PATCHED_FORK_CONTEXT;
+const imageOpt: { image: { pull: string } | { build: { context: string; dockerfile: string } } } =
+    pulled
+        ? { image: { pull: pulled } }
+        : { image: { build: { context: ctx, dockerfile: "sui-fork/Dockerfile" } } };
 
 const suiRef = sui({
     mode: "fork",

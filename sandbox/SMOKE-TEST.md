@@ -29,11 +29,12 @@ and part of the value of this run is recording exactly where they break.
 
 1. **Docker running**, **Node ≥ 24** (`nvm use 24`; the repo default may be 23).
 2. **Patched fork image** (needed by Phases 1–2 — a stock fork aborts on any
-   DEEP/USDC execution, killing the process):
+   DEEP/USDC execution, killing the process). The build context is committed
+   at `sandbox/docker/sui-fork-patched/` and devstack builds it on first boot.
+   To warm the cache ahead of time:
 
    ```bash
-   cd sandbox/scripts/spikes/devstack-funding
-   SUI_REPO=/path/to/local/sui/checkout ./build-patched-fork.sh   # ~20-30 min cold, cached after
+   sandbox/docker/sui-fork-patched/build.sh   # 10-30 min cold, cached after
    ```
 
    Or skip the build with a prebuilt image: `DEVSTACK_SUI_FORK_IMAGE=<registry-ref>`.
@@ -53,7 +54,6 @@ pnpm install   # NO --ignore-workspace — it would skip the devstack patch (see
 pnpm typecheck && pnpm test          # 30 unit tests
 pnpm verify:usdc-minter              # Circle minter ids still current (mainnet read)
 
-FORK_IMAGE_CONTEXT="$PWD/../scripts/spikes/devstack-funding/.fork-patched/images" \
 pnpm dashboard:up                    # boots fork + DEEP/USDC plugins + dashboard()
 ```
 

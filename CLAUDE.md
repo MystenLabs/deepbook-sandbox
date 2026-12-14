@@ -74,6 +74,11 @@ postgres; pools-seed on indexer migrations). One compose-parity loss to know:
 devstack containers have **no restart policy** (compose had `unless-stopped`) —
 a crashed member stays down until `pnpm down && pnpm deploy-all`.
 
+The fork chain image is a local build from `sandbox/docker/sui-fork-patched/`
+(sui-fork at the pinned rev plus `patch-fork.py`; a stock fork aborts on
+DEEP/USDC execution). devstack builds it on first boot (10-30 min cold, cached
+after); `DEVSTACK_SUI_FORK_IMAGE=<ref>` pulls a prebuilt one instead.
+
 The indexer image is a local build from `sandbox/docker/deepbook-indexer-fork/`
 (submodule source + `rpc-ingestion.patch`; background in
 `sandbox/scripts/spikes/fork-indexer-checkpoints/SPIKE-NOTES.md`). devstack's

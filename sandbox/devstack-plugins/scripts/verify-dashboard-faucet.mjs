@@ -11,7 +11,7 @@
 // (the default devstack fork image otherwise cold-builds ~12 min):
 //
 //   nvm use 24
-//   FORK_IMAGE_CONTEXT="$PWD/../scripts/spikes/devstack-funding/.fork-patched/images" \
+//   FORK_IMAGE_CONTEXT="$PWD/../docker/sui-fork-patched" \
 //   pnpm verify:dashboard-faucet
 //
 // Exits 0 if the dashboard surfaces DEEP and USDC as editable-amount actions, else 1.
