@@ -1,4 +1,4 @@
-import type { PoolOrders, OrdersResponse, OracleResponse, PoolDetailsView } from "./types";
+import type { PoolOrders, BookShape, PoolDetailsView } from "./types";
 import { StatCard } from "./helpers";
 import { formatPrice } from "./helpers";
 
@@ -8,42 +8,24 @@ import { formatPrice } from "./helpers";
 
 interface StatCardsProps {
     pool: PoolOrders | undefined;
-    config: OrdersResponse["config"] | undefined;
-    oraclePrices: OracleResponse["prices"] | undefined;
+    shape: BookShape | undefined;
     poolDetails?: PoolDetailsView;
     poolDetailsLoading?: boolean;
     pair: string;
     isLoading: boolean;
 }
 
-function getOraclePricesForPair(
-    pair: string,
-    prices?: OracleResponse["prices"],
-): { base: string; quote: string; basePrice: string | null; quotePrice: string | null } {
-    const [base, quote] = pair.split("/");
-    const priceMap = prices as Record<string, string | null> | undefined;
-    return {
-        base,
-        quote,
-        basePrice: priceMap?.[base.toLowerCase()] ?? null,
-        quotePrice: priceMap?.[quote.toLowerCase()] ?? null,
-    };
-}
-
 export function StatCards({
     pool,
-    config,
-    oraclePrices,
+    shape,
     poolDetails,
     poolDetailsLoading,
     pair,
     isLoading,
 }: StatCardsProps) {
-    const oracle = getOraclePricesForPair(pair, oraclePrices);
-
     // Compute spread in absolute terms
     let spreadAbsolute: number | null = null;
-    if (pool && config) {
+    if (pool && shape) {
         const bids = pool.orders.filter((o) => o.isBid);
         const asks = pool.orders.filter((o) => !o.isBid);
         const bestBid = bids.length > 0 ? Math.max(...bids.map((o) => o.price)) : null;
@@ -87,11 +69,11 @@ export function StatCards({
                     {poolDetails?.minSize ?? "—"}
                 </StatCard>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <StatCard
                     label="Mid Price"
                     isLoading={isLoading}
-                    tooltip="Market maker's calculated mid price from oracle feeds"
+                    tooltip="Midpoint of the best bid and ask currently displayed"
                 >
                     {pool?.midPrice != null ? formatPrice(pool.midPrice, pair) : "—"}
                 </StatCard>
@@ -100,9 +82,9 @@ export function StatCards({
                     isLoading={isLoading}
                     tooltip="Price gap between best bid and ask, in basis points"
                 >
-                    {config ? (
+                    {shape ? (
                         <>
-                            {config.spreadBps} bps
+                            {shape.spreadBps} bps
                             {spreadAbsolute != null && (
                                 <span className="ml-1 text-zinc-500 text-xs">
                                     ({formatPrice(spreadAbsolute, pair)})
@@ -114,32 +96,18 @@ export function StatCards({
                     )}
                 </StatCard>
                 <StatCard
-                    label="Active Orders"
+                    label="Displayed Levels"
                     isLoading={isLoading}
-                    tooltip="Number of resting orders placed by the market maker"
+                    tooltip="Number of price levels currently shown, bids and asks together"
                 >
                     {pool?.orders.length ?? "—"}
                 </StatCard>
                 <StatCard
                     label="Levels / Side"
                     isLoading={isLoading}
-                    tooltip="Number of price levels maintained on each side of the book"
+                    tooltip="Maximum number of price levels read from each side of the book"
                 >
-                    {config?.levelsPerSide ?? "—"}
-                </StatCard>
-                <StatCard
-                    label={`Oracle ${oracle.base}`}
-                    isLoading={isLoading}
-                    tooltip={`${oracle.base}/USD price from Pyth Network oracle`}
-                >
-                    {oracle.basePrice ?? "—"}
-                </StatCard>
-                <StatCard
-                    label={`Oracle ${oracle.quote}`}
-                    isLoading={isLoading}
-                    tooltip={`${oracle.quote}/USD price from Pyth Network oracle`}
-                >
-                    {oracle.quotePrice ?? "—"}
+                    {shape?.levelsPerSide ?? "—"}
                 </StatCard>
             </div>
         </>

@@ -29,16 +29,6 @@ export default defineConfig(({ mode }) => {
                     changeOrigin: true,
                     rewrite: (p) => p.replace(/^\/api\/deepbook/, ""),
                 },
-                "/api/oracle": {
-                    target: "http://localhost:9010",
-                    changeOrigin: true,
-                    rewrite: (p) => p.replace(/^\/api\/oracle/, ""),
-                },
-                "/api/mm": {
-                    target: "http://localhost:3001",
-                    changeOrigin: true,
-                    rewrite: (p) => p.replace(/^\/api\/mm/, ""),
-                },
                 "/api/sui": {
                     // host.docker.internal guard: that alias only resolves
                     // inside containers; this proxy runs on the host.

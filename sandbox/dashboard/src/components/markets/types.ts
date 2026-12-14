@@ -12,22 +12,14 @@ export interface PoolOrders {
     orders: Order[];
 }
 
-export interface OrdersResponse {
-    pools: PoolOrders[];
-    config: {
-        spreadBps: number;
-        levelsPerSide: number;
-        levelSpacingBps: number;
-    };
-}
-
-export interface OracleResponse {
-    prices: { sui: string | null; deep: string | null; usdc: string | null };
+/** Shape of the displayed book, measured from the levels read off the chain. */
+export interface BookShape {
+    spreadBps: number;
+    levelsPerSide: number;
 }
 
 /** The slice of pool details the stat cards render — assembled from
- *  devInspect helpers on localnet, from manifest pins + the measured book
- *  mid on the fork (where devInspect is dead). */
+ *  manifest pins + the measured book mid (devInspect is dead on the fork). */
 export interface PoolDetailsView {
     midPrice: number;
     tickSize: number;

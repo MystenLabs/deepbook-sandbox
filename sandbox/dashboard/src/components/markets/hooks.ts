@@ -1,6 +1,6 @@
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { useCurrentClient } from "@mysten/dapp-kit-react";
-import type { OrdersResponse, OracleResponse, PoolOrders, PoolDetailsView } from "./types";
+import type { PoolOrders, PoolDetailsView } from "./types";
 import { useDeepBookClient, type ForkManifest } from "@/hooks/use-deepbook-client";
 import { usePoolDetails as usePoolDetailsQuery, useForkManifest } from "@/components/trading/hooks";
 import type { PoolKey } from "@/components/trading/types";
@@ -21,29 +21,10 @@ const TRADES_LIMIT = 30;
 export { useForkManifest };
 export type { ForkTrade };
 
-/** The market-maker SERVICE's own orders API — localnet only (the service
- *  is retired on the fork stack; `enabled: false` there stops the page
- *  polling a dead proxy target every 3s). */
-export function useMarketMakerOrders(enabled: boolean) {
-    return useQuery<OrdersResponse>({
-        queryKey: ["mm-orders"],
-        queryFn: async () => {
-            const r = await fetch("/api/mm/orders");
-            if (!r.ok) throw new Error(`HTTP ${r.status}`);
-            return r.json();
-        },
-        refetchInterval: REFETCH_INTERVAL,
-        retry: false,
-        placeholderData: keepPreviousData,
-        enabled,
-    });
-}
-
 /**
- * Fork substitute for the MM orders feed: every pinned pool's book read
- * straight off the chain (readBookLevels — the server's /orderbook is
- * live-RPC, dead on the fork). One level = one `Order` row, so the existing
- * panels aggregate/render it unchanged. The book genuinely moves: trade-sim
+ * Every pinned pool's book, read straight off the chain (readBookLevels —
+ * the server's /orderbook is live-RPC, dead on the fork). One level = one
+ * `Order` row for the panels to aggregate. The book genuinely moves: trade-sim
  * re-quotes inside the spread every tick, and user orders rest here too.
  */
 export function useForkBooks(fork: ForkManifest | null) {
@@ -139,20 +120,4 @@ export function usePoolDetails(
         };
     }
     return { data: localnet.data, isLoading: localnet.isLoading };
-}
-
-/** The oracle SERVICE's price feed — localnet only (retired on the fork
- *  stack; the cards show em-dashes there). */
-export function useOraclePrices(enabled: boolean) {
-    return useQuery<OracleResponse>({
-        queryKey: ["oracle-prices"],
-        queryFn: async () => {
-            const r = await fetch("/api/oracle/");
-            if (!r.ok) throw new Error(`HTTP ${r.status}`);
-            return r.json();
-        },
-        refetchInterval: REFETCH_INTERVAL,
-        retry: false,
-        enabled,
-    });
 }

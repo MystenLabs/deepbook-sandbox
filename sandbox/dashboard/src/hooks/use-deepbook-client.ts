@@ -241,7 +241,7 @@ function buildClient(
  * the fork (SUI-FORK-ISSUES #10): deposits of that coin vanish and every sell
  * aborts, with no way to detect it by reading, so the user needs to abandon
  * that manager for another one. Shared through a module-level store so every
- * `useDeepBookClient` instance (the trading page, the market-maker page's
+ * `useDeepBookClient` instance (the trading page, the markets page's
  * client) agrees on the selection.
  */
 const BM_SELECTION_KEY = "deepbook-sandbox:selected-bm";

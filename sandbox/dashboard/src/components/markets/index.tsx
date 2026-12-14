@@ -1,9 +1,7 @@
 import { useState, useRef } from "react";
 import {
-    useMarketMakerOrders,
     useForkBooks,
     useForkManifest,
-    useOraclePrices,
     usePoolDetails,
     useRecentTrades,
     REFETCH_INTERVAL,
@@ -14,11 +12,11 @@ import { OrderBook } from "./order-book";
 import { DepthChart } from "./depth-chart";
 import { RecentTrades } from "./recent-trades";
 import { StatCards } from "./stat-cards";
-import type { OrdersResponse, PoolOrders } from "./types";
+import type { BookShape, PoolOrders } from "./types";
 
-/** Spread of a pool's displayed book, in basis points — the fork stand-in
- *  for the MM service's configured spreadBps (there, config; here, measured). */
-function measuredConfig(pool: PoolOrders | undefined): OrdersResponse["config"] | undefined {
+/** Spread of a pool's displayed book, in basis points, measured from the
+ *  levels the page shows. */
+function measuredShape(pool: PoolOrders | undefined): BookShape | undefined {
     if (!pool) return undefined;
     const bids = pool.orders.filter((o) => o.isBid);
     const asks = pool.orders.filter((o) => !o.isBid);
@@ -30,27 +28,22 @@ function measuredConfig(pool: PoolOrders | undefined): OrdersResponse["config"] 
     return {
         spreadBps: Math.round(((bestAsk - bestBid) / mid) * 10_000),
         levelsPerSide: FORK_LEVELS_PER_SIDE,
-        levelSpacingBps: 0,
     };
 }
 
-export function MarketMakerPage() {
+export function MarketsPage() {
     const [selectedPool, setSelectedPool] = useState(0);
 
-    // Fork mode reads the book straight off the chain (the MM service and
-    // oracle service are retired there); localnet keeps the MM's own feeds.
+    // The book is read straight off the fork chain; there is no market-maker
+    // or oracle service behind this page.
     const fork = useForkManifest();
-    const mmOrders = useMarketMakerOrders(!fork);
-    const forkBooks = useForkBooks(fork);
-    const oracle = useOraclePrices(!fork);
-
-    const active = fork ? forkBooks : mmOrders;
+    const books = useForkBooks(fork);
     const source = {
-        pools: active.data?.pools,
-        isLoading: active.isLoading,
-        isError: active.isError,
-        isFetching: active.isFetching,
-        refetch: active.refetch,
+        pools: books.data?.pools,
+        isLoading: books.isLoading,
+        isError: books.isError,
+        isFetching: books.isFetching,
+        refetch: books.refetch,
     };
 
     const pools = source.pools ?? [];
@@ -70,7 +63,7 @@ export function MarketMakerPage() {
     const trades = useRecentTrades(poolKey);
 
     // Keep the last non-empty pool data *per pair* so the UI stays stable
-    // during MM rebalance cycles (which briefly return 0 orders).
+    // when a read briefly returns 0 orders.
     const lastGoodPoolsRef = useRef<Map<string, PoolOrders>>(new Map());
     const hasOrders = pool && pool.orders.length > 0;
     if (hasOrders) {
@@ -79,16 +72,15 @@ export function MarketMakerPage() {
     const displayPool = hasOrders ? pool : lastGoodPoolsRef.current.get(pair);
 
     const poolDetails = usePoolDetails(poolKey, displayPool?.midPrice ?? null);
-    const config = fork ? measuredConfig(displayPool) : mmOrders.data?.config;
+    const shape = measuredShape(displayPool);
 
     return (
         <div className="space-y-4">
             {/* Header */}
             <div className="space-y-1">
-                <h1 className="text-lg font-semibold">Market Maker</h1>
+                <h1 className="text-lg font-semibold">Markets</h1>
                 <p className="text-xs text-muted-foreground pb-2">
-                    {fork ? "Live pool order books, read from the fork chain" : "Order book grid"}
-                    {" — auto-refreshes every "}
+                    {"Live pool order books, read from the fork chain — auto-refreshes every "}
                     {REFETCH_INTERVAL / 1000}s
                 </p>
                 <PoolSelector
@@ -128,8 +120,7 @@ export function MarketMakerPage() {
             {/* Stats */}
             <StatCards
                 pool={displayPool}
-                config={config}
-                oraclePrices={oracle.data?.prices}
+                shape={shape}
                 poolDetails={poolDetails.data}
                 poolDetailsLoading={poolDetails.isLoading}
                 pair={pair}

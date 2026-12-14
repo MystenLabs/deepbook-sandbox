@@ -4,8 +4,8 @@ Web dashboard for monitoring and interacting with a DeepBook V3 sandbox environm
 
 ## Features
 
-- **Health** — Real-time status of Sui node, oracle, market maker, faucet, and indexer (auto-refreshes every 10 s)
-- **Market Maker** — Order book bar chart, active bid/ask levels, and grid configuration
+- **Health** — Real-time status of the stack's services (auto-refreshes every 10 s)
+- **Markets** — Live order book, depth chart, recent trades and pool parameters for each pool
 - **Faucet** — Request SUI and DEEP tokens to a connected wallet (requires Sui wallet)
 - **Deployment** — Browse deployed package IDs, pool addresses, and Pyth oracle objects with explorer links
 
@@ -26,8 +26,6 @@ The dev server proxies API requests to the sandbox services:
 | Path            | Target           | Service          |
 | --------------- | ---------------- | ---------------- |
 | `/api/sui`      | `localhost:9000` | Sui localnet RPC |
-| `/api/oracle`   | `localhost:9010` | Oracle service   |
-| `/api/mm`       | `localhost:3001` | Market maker     |
 | `/api/faucet`   | `localhost:9009` | Faucet           |
 | `/api/deepbook` | `localhost:9008` | DeepBook server  |
 

@@ -70,13 +70,13 @@ pnpm down         # stop + wipe (removes member containers, resets the chain)
 
 Once it's up:
 
-| Endpoint           | URL                                                                                                |
-| ------------------ | -------------------------------------------------------------------------------------------------- |
-| Trading dashboard  | [http://localhost:5173](http://localhost:5173) (Health, Market Maker, Trading, Faucet, Deployment) |
-| devstack dashboard | http://api.deepbook-sandbox.devstack-plugins.localhost:9810 (stack status, DeepBook panel)         |
-| DeepBook REST API  | [http://localhost:9008](http://localhost:9008)                                                     |
-| Sandbox API        | [http://localhost:9009](http://localhost:9009) (`/manifest`, `/faucet`)                            |
-| Postgres           | `localhost:5432`                                                                                   |
+| Endpoint           | URL                                                                                           |
+| ------------------ | --------------------------------------------------------------------------------------------- |
+| Trading dashboard  | [http://localhost:5173](http://localhost:5173) (Health, Markets, Trading, Faucet, Deployment) |
+| devstack dashboard | http://api.deepbook-sandbox.devstack-plugins.localhost:9810 (stack status, DeepBook panel)    |
+| DeepBook REST API  | [http://localhost:9008](http://localhost:9008)                                                |
+| Sandbox API        | [http://localhost:9009](http://localhost:9009) (`/manifest`, `/faucet`)                       |
+| Postgres           | `localhost:5432`                                                                              |
 
 The fork's RPC port is **brokered** (random per boot) — the dashboard reaches
 it through its own `/api/sui` proxy; scripts resolve it with
@@ -108,7 +108,7 @@ pnpm clock:sync
 ```
 
 In the browser: **`/trading`** to place real orders with the pre-funded dev
-wallet, **`/market-maker`** to watch the live order book, depth, and trades
+wallet, **`/markets`** to watch the live order book, depth, and trades
 tape.
 
 ## Q&A
@@ -128,13 +128,13 @@ resting orders per side around an oracle-derived mid, rebalancing every 10s.
 Trade-sim is an _activity generator_: one self-fill per tick, priced off the
 book itself, no oracle dependency. The MM service (and the oracle service that
 fed it) are **retired** pending their devstack rework, which is blocked on an
-upstream fork issue (gas funding, sui#27520). The dashboard's Market Maker
-page therefore reads the pool's book straight off the chain instead of the
-MM's API.
+upstream fork issue (gas funding, sui#27520). The dashboard's Markets page
+(formerly "Market Maker") therefore reads the pool's book straight off the
+chain instead of the MM's API.
 
 **If I place a trade at `/trading`, will it show up?**
 Yes. Your order executes on the same fork chain and the indexer picks it up
-like any other fill: it appears in the Market Maker page's **Recent Trades**
+like any other fill: it appears in the Markets page's **Recent Trades**
 tape, in the **order book/depth** panels while it rests, in `/ticker` and the
 candles if it's the latest fill, and under your own Open Orders. One caveat:
 only the bundled pre-funded **dev wallet** can sign on the fork — external

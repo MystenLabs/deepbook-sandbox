@@ -67,7 +67,7 @@ const ORDERS_IDLE_POLL_MS = 10_000;
 const ORDERS_SYNC_POLL_MS = 1_000;
 const ORDERS_SYNC_WINDOW_MS = 20_000;
 
-/** Module-level so every hook instance (trading page, market-maker page)
+/** Module-level so every hook instance (trading page, markets page)
  *  shares one window — the same reason the BM selection uses a module store. */
 let lastSettledAt = 0;
 
@@ -80,7 +80,7 @@ export function isSyncingOrders(): boolean {
 
 /** Fork-mode branch info for the hooks (react-query dedupes the manifest
  *  fetch with useDeepBookClient's). null = localnet / not loaded yet.
- *  Exported for the market-maker page, which branches the same way. */
+ *  Exported for the markets page, which branches the same way. */
 export function useForkManifest(): ForkManifest | null {
     const manifest = useManifest();
     return manifest.data && isForkManifest(manifest.data) ? manifest.data : null;
@@ -256,16 +256,18 @@ export function useOpenOrders(
                 // client_order_id is not indexed — the UI tolerates "".
                 if (!balanceManagerId) return [];
                 const orders = await forkOpenOrders(poolKey, balanceManagerId);
-                return orders.map((o): OrderDetail => ({
-                    order_id: String(o.order_id),
-                    client_order_id: "",
-                    quantity: String(o.original_quantity),
-                    filled_quantity: String(o.filled_quantity),
-                    fee_is_deep: false,
-                    status: o.current_status,
-                    is_bid: o.type === "buy",
-                    price: String(o.price),
-                }));
+                return orders.map(
+                    (o): OrderDetail => ({
+                        order_id: String(o.order_id),
+                        client_order_id: "",
+                        quantity: String(o.original_quantity),
+                        filled_quantity: String(o.filled_quantity),
+                        fee_is_deep: false,
+                        status: o.current_status,
+                        is_bid: o.type === "buy",
+                        price: String(o.price),
+                    }),
+                );
             }
             const raw = await client.deepbook.getAccountOrderDetails(poolKey, BALANCE_MANAGER_KEY);
             return raw.map((order) => {
