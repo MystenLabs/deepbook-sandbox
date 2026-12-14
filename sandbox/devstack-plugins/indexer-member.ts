@@ -4,7 +4,7 @@
 // Ingestion is gRPC, not files: sui-fork emits no checkpoint files, so the
 // image (sandbox/docker/deepbook-indexer-fork/, submodule source +
 // rpc-ingestion.patch) ingests checkpoints from the fork's RPC — see
-// scripts/spikes/fork-indexer-checkpoints/SPIKE-NOTES.md. Being a devstack
+// fork-notes/indexer-checkpoints.md. Being a devstack
 // member fixes the two hand-maintained couplings the compose file had:
 //   - RPC endpoint: `deps.sui.hostGateway.rpcUrl` carries the fork's ACTUAL
 //     allocated host port (compose hardcoded the *preferred* 51002, which the

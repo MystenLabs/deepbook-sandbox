@@ -7,8 +7,6 @@
     "scripts": {
         "deploy-all": "tsx scripts/stack.ts up",
         "down": "tsx scripts/stack.ts down",
-        "oracle-service": "tsx scripts/oracle-service/index.ts",
-        "market-maker": "tsx scripts/market-maker/index.ts",
         "stack:up": "pnpm -C devstack-plugins install && pnpm -C devstack-plugins exec devstack up",
         "stack:wipe": "pnpm -C devstack-plugins install && pnpm -C devstack-plugins exec devstack wipe --stack ${SANDBOX_STACK:-deepbook-sandbox}",
         "test": "vitest run",
@@ -18,10 +16,7 @@
     },
     "dependencies": {
         "@mysten/sui": "^2.16.0",
-        "dotenv": "^17.2.3",
-        "ora": "^8.2.0",
-        "picocolors": "^1.1.0",
-        "zod": "^4.3.6"
+        "picocolors": "^1.1.0"
     },
     "devDependencies": {
         "@types/node": "^20.19.32",

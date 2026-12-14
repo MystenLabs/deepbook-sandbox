@@ -1,5 +1,10 @@
 # sui-fork bug report — `GetCoinInfo` aborts the fork for migrated coins (DEEP/USDC): the shared `Currency` object is never materialized, and the index fallback is `todo!()`
 
+> Historical spike write-up, kept as the deep-dive behind
+> [`../SUI-FORK-ISSUES.md`](../SUI-FORK-ISSUES.md). The spike scripts and
+> folders it mentions (`sandbox/scripts/spikes/…`) were removed; they are in
+> git history.
+
 > Issue catalog for the team / upstream hand-off: `sandbox/SUI-FORK-ISSUES.md`
 > (this file is the deep-dive behind several of its entries).
 
@@ -130,7 +135,7 @@ works.)
    materialize the object from upstream (as the gRPC `GetObject` path already
    does). Then `GetCoinInfo` resolves the real registry entry for migrated coins.
    This is the same shared-object materialization gap as the DeepBook admin-cap
-   spike's bug (`sandbox/scripts/spikes/deepbook/SUI-FORK-BUG.md`).
+   spike's bug (`sandbox/fork-notes/shared-object-children-bug.md`).
 2. **And/or implement `RpcIndexes::get_coin_info`** (the index fallback) to read
    coin metadata lazily.
 3. **At minimum, don't `todo!()`-panic** — return `Ok(None)` so `GetCoinInfo`
@@ -184,8 +189,8 @@ Run it: `FORK_IMAGE_CONTEXT="$PWD/.fork-patched/images" pnpm devstack up`.
 ### Building the patched image
 
 The patched build context is now committed at
-[`sandbox/docker/sui-fork-patched/`](../../../docker/sui-fork-patched/README.md)
-(it used to live only in the gitignored `.fork-patched/` here). The stack
+[`sandbox/docker/sui-fork-patched/`](../docker/sui-fork-patched/README.md)
+(it used to live only in a gitignored `.fork-patched/` folder next to the spike). The stack
 config builds it on first boot; `build.sh` in that directory builds and tags it
 by hand. The Dockerfile downloads a GitHub tarball of `SUI_FORK_REV` instead of
 cloning the sui monorepo, and `patch-fork.py` applies the stub and

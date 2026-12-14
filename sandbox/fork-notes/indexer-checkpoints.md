@@ -1,5 +1,10 @@
 # Spike: can the DeepBook indexer ingest sui-fork checkpoints? (DBSF-022 precondition)
 
+> Historical spike write-up, kept as the deep-dive behind
+> [`../SUI-FORK-ISSUES.md`](../SUI-FORK-ISSUES.md). The spike scripts and
+> folders it mentions (`sandbox/scripts/spikes/…`) were removed; they are in
+> git history.
+
 **Date:** 2026-08-11 · **Verdict: YES — via gRPC RPC ingestion, with a ~20-line indexer patch.**
 The classic shared-volume file path is dead; the RPC path is proven live against the
 patched fork image (rev `16f1402387`, the production `devstack.config.ts` stack).
@@ -104,7 +109,7 @@ locked framework rev (`3c0f387e`), so no pin bump was needed.
 ```bash
 # stack up first: cd sandbox && pnpm stack:up
 cd sandbox/devstack-plugins   # for @mysten/sui module resolution
-node --input-type=module - < ../scripts/spikes/fork-indexer-checkpoints/checkpoint-probe.mjs
+node --input-type=module - < checkpoint-probe.mjs   # removed spike script, see git history
 ```
 
 The addendum's indexer run (BCS decode, live-follow) is not covered by this probe —

@@ -4,7 +4,7 @@
 # rpc-ingestion.patch on top of the submodule source: the stock indexer can only
 # ingest checkpoints from a local directory or a hardcoded remote store, while
 # sui-fork serves checkpoints exclusively over gRPC (see
-# scripts/spikes/fork-indexer-checkpoints/SPIKE-NOTES.md). The patch adds
+# fork-notes/indexer-checkpoints.md). The patch adds
 # --rpc-api-url to the sandbox subcommand and caps ingestion concurrency
 # (the fork proxies availableRange to upstream mainnet GraphQL per GetCheckpoint;
 # uncapped parallel fetches trip its rate limit and stall ingestion).

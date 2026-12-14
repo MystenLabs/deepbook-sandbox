@@ -1,8 +1,7 @@
 // PRODUCTION stack (DBSF-021): compose every shipped fork-runtime member into
 // the stack `devstack up` boots. Thin assembly only — all logic lives in the
-// plugin modules. Deliberately NOT composed yet (their tickets are open):
-// the oracle-service hostService (SEDEFI-317) and the create-sandbox-pool
-// action (SEDEFI-324) — both are additive when they land.
+// plugin modules. Deliberately NOT composed yet (its ticket is open): the
+// create-sandbox-pool action (SEDEFI-324) — additive when it lands.
 //
 // Image precedence: prebuilt pull (DEVSTACK_SUI_FORK_IMAGE) > another build
 // context (FORK_IMAGE_CONTEXT) > the committed patched context

@@ -37,7 +37,9 @@ empty localnet the oracle pushed real-world Pyth prices on-chain so the market
 maker could quote realistic grids — the fork makes both redundant: the book
 arrives pre-loaded with real mainnet prices, **trade-sim** has taken over the
 market maker's role of keeping quotes and fills alive (priced off the book
-itself, no oracle needed), and the oracle service has no consumer left.
+itself, no oracle needed), and the oracle service has no consumer left. Their
+code, the mock Pyth/USDC Move packages and the old `sandbox/api` service have
+been removed from the repo.
 `docker-compose.yml` is gone too — devstack is the only orchestrator.
 
 ## Prerequisites
@@ -149,10 +151,10 @@ Three-part answer. (1) The spot DeepBook contract never reads an oracle — a
 CLOB's only prices are its orders. (2) The fork _does_ carry the real Pyth
 `PriceInfoObject`s with genuine mainnet prices, frozen at the fork checkpoint.
 (3) Pushing **live** Hermes updates through the fork's Wormhole verification
-is proven and pinned (`deployments/mainnet-fork.json` → `pyth`, spike script
-in `sandbox/scripts/spikes/pyth/`), but the service that does it continuously
-is not built yet (SEDEFI-317, second half). Until then, on-chain Pyth prices
-are real-but-stale; trade-sim deliberately doesn't depend on them.
+was proven once and the ids are pinned (`deployments/mainnet-fork.json` →
+`pyth`), but no service does it continuously, and none is planned: nothing in
+the sandbox reads Pyth. On-chain Pyth prices are real-but-stale; trade-sim
+deliberately doesn't depend on them.
 
 **Something on the fork behaves strangely — is that known?**
 Probably: every fork defect the sandbox has hit (and its workaround) is
@@ -183,5 +185,5 @@ sui move build && sui move test
 Install the git hooks with `pre-commit install` (prettier, editorconfig,
 whitespace checks). When bumping `@mysten/sui` or `@mysten/deepbook-v3`, bump
 the pin in every `package.json` (`sandbox/`, `sandbox/dashboard/`,
-`sandbox/api/`, `examples/sandbox/`) and regenerate every lockfile together —
+`sandbox/devstack-plugins/`, `examples/sandbox/`) and regenerate every lockfile together —
 mismatched pins cause type drift between subprojects.

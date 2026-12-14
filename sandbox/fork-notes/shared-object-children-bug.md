@@ -1,5 +1,10 @@
 # sui-fork bug report — stale shared-object version breaks dynamic-field (child) reads during execution
 
+> Historical spike write-up, kept as the deep-dive behind
+> [`../SUI-FORK-ISSUES.md`](../SUI-FORK-ISSUES.md). The spike scripts and
+> folders it mentions (`sandbox/scripts/spikes/…`) were removed; they are in
+> git history.
+
 > **✅ FIXED upstream (2026-06-19).** MystenLabs/sui PR
 > [#26966](https://github.com/MystenLabs/sui/pull/26966) — "[sui-fork] Fix child
 > object reads to support bounded versions" — adds bounded child-object reads

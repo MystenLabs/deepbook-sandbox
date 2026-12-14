@@ -7,7 +7,8 @@
 // it sources DEEP from a large holder). The donor address + rationale + caps
 // live in `sandbox/deployments/fork-impersonation.md`.
 //
-// Mechanism (validated by the spike in scripts/spikes/devstack-funding/):
+// Mechanism (validated by the devstack-funding spike; see
+// fork-notes/funding-notes.md):
 //   - `defineFaucetStrategy` is SUI-only, so a non-SUI coin is contributed
 //     imperatively via `ctx.provides({ kind: 'strategy-contributor', ... })`
 //     (PluginContext, inside `start`) under a `coinType:<fullType>` key,
@@ -32,7 +33,7 @@
 // (`get_coin_info -> Ok(None)`) removes the abort, so both `getObject` and the
 // transfer work. Until sui-fork fixes this upstream (lazy-fetch the shared
 // Currency / stop panicking), the live path requires the patched fork image; see
-// scripts/spikes/devstack-funding/SUI-FORK-NOTES.md.
+// fork-notes/funding-notes.md.
 
 import { Transaction, TransactionDataBuilder } from "@mysten/sui/transactions";
 import { Effect } from "effect";

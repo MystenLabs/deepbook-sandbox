@@ -10,7 +10,7 @@
 // mainnet forks, so bumping the rev is not an option yet. Until an upstream
 // fix lands, default to the last protocol-129-era checkpoint (tail of epoch
 // 1204; validated by the funding e2e 2026-08-04). Details:
-// ../scripts/spikes/devstack-funding/SUI-FORK-NOTES.md.
+// ../fork-notes/funding-notes.md.
 //
 //   unset / ""  -> DEFAULT_FORK_CHECKPOINT (the pin)
 //   "latest"    -> undefined (fork the live tip; currently aborts on the

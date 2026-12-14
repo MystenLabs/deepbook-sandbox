@@ -7,7 +7,8 @@
 // per-request cap for realism. The minter identities + rationale live in
 // `sandbox/deployments/fork-impersonation.md`.
 //
-// Mechanism (validated by scripts/spikes/usdc/ + an end-to-end fork probe):
+// Mechanism (validated by the USDC mint spike + an end-to-end fork probe; see
+// deployments/fork-impersonation.md):
 //   - Native USDC is a regulated coin: the `TreasuryCap<USDC>` is NOT
 //     address-owned; it lives under a shared `Treasury<USDC>`, gated by a
 //     controller -> minter allowlist (each minter holds a `MintCap`). So
@@ -29,7 +30,7 @@
 // KNOWN BLOCKER (sui-fork): minting USDC trips the same GetCoinInfo abort as DEEP
 // (USDC is a migrated CoinRegistry coin) — the patched fork (`get_coin_info ->
 // Ok(None)`) is required. configure_* touch no coins and work on a stock fork;
-// only the mint does. See scripts/spikes/devstack-funding/SUI-FORK-NOTES.md.
+// only the mint does. See fork-notes/funding-notes.md.
 
 import { Transaction, TransactionDataBuilder } from "@mysten/sui/transactions";
 import { Effect } from "effect";
