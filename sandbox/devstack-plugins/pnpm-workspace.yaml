@@ -1,2 +1,10 @@
 patchedDependencies:
   "@mysten-incubation/devstack@0.7.0": patches/@mysten-incubation__devstack@0.7.0.patch
+
+# Build scripts (pnpm 11 fails the install on any it has no answer for).
+# esbuild ships a native-binary install script (via tsx/vitest). msgpackr-extract
+# is an optional native speed-up for msgpackr (via effect); it is
+# denied on purpose so the install never needs a C++ toolchain.
+allowBuilds:
+  esbuild: true
+  msgpackr-extract: false
