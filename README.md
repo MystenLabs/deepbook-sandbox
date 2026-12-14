@@ -37,7 +37,9 @@ empty localnet the oracle pushed real-world Pyth prices on-chain so the market
 maker could quote realistic grids — the fork makes both redundant: the book
 arrives pre-loaded with real mainnet prices, **trade-sim** has taken over the
 market maker's role of keeping quotes and fills alive (priced off the book
-itself, no oracle needed), and the oracle service has no consumer left.
+itself, no oracle needed), and the oracle service has no consumer left. Their
+code, the mock Pyth/USDC Move packages and the old `sandbox/api` service have
+been removed from the repo.
 `docker-compose.yml` is gone too — devstack is the only orchestrator.
 
 ## Prerequisites
@@ -68,13 +70,13 @@ pnpm down         # stop + wipe (removes member containers, resets the chain)
 
 Once it's up:
 
-| Endpoint           | URL                                                                                                |
-| ------------------ | -------------------------------------------------------------------------------------------------- |
-| Trading dashboard  | [http://localhost:5173](http://localhost:5173) (Health, Market Maker, Trading, Faucet, Deployment) |
-| devstack dashboard | http://api.deepbook-sandbox.devstack-plugins.localhost:9810 (stack status, DeepBook panel)         |
-| DeepBook REST API  | [http://localhost:9008](http://localhost:9008)                                                     |
-| Sandbox API        | [http://localhost:9009](http://localhost:9009) (`/manifest`, `/faucet`)                            |
-| Postgres           | `localhost:5432`                                                                                   |
+| Endpoint           | URL                                                                                           |
+| ------------------ | --------------------------------------------------------------------------------------------- |
+| Trading dashboard  | [http://localhost:5173](http://localhost:5173) (Health, Markets, Trading, Faucet, Deployment) |
+| devstack dashboard | http://api.deepbook-sandbox.devstack-plugins.localhost:9810 (stack status, DeepBook panel)    |
+| DeepBook REST API  | [http://localhost:9008](http://localhost:9008)                                                |
+| Sandbox API        | [http://localhost:9009](http://localhost:9009) (`/manifest`, `/faucet`)                       |
+| Postgres           | `localhost:5432`                                                                              |
 
 The fork's RPC port is **brokered** (random per boot) — the dashboard reaches
 it through its own `/api/sui` proxy; scripts resolve it with
@@ -106,7 +108,7 @@ pnpm clock:sync
 ```
 
 In the browser: **`/trading`** to place real orders with the pre-funded dev
-wallet, **`/market-maker`** to watch the live order book, depth, and trades
+wallet, **`/markets`** to watch the live order book, depth, and trades
 tape.
 
 ## Q&A
@@ -126,13 +128,13 @@ resting orders per side around an oracle-derived mid, rebalancing every 10s.
 Trade-sim is an _activity generator_: one self-fill per tick, priced off the
 book itself, no oracle dependency. The MM service (and the oracle service that
 fed it) are **retired** pending their devstack rework, which is blocked on an
-upstream fork issue (gas funding, sui#27520). The dashboard's Market Maker
-page therefore reads the pool's book straight off the chain instead of the
-MM's API.
+upstream fork issue (gas funding, sui#27520). The dashboard's Markets page
+(formerly "Market Maker") therefore reads the pool's book straight off the
+chain instead of the MM's API.
 
 **If I place a trade at `/trading`, will it show up?**
 Yes. Your order executes on the same fork chain and the indexer picks it up
-like any other fill: it appears in the Market Maker page's **Recent Trades**
+like any other fill: it appears in the Markets page's **Recent Trades**
 tape, in the **order book/depth** panels while it rests, in `/ticker` and the
 candles if it's the latest fill, and under your own Open Orders. One caveat:
 only the bundled pre-funded **dev wallet** can sign on the fork — external
@@ -149,10 +151,10 @@ Three-part answer. (1) The spot DeepBook contract never reads an oracle — a
 CLOB's only prices are its orders. (2) The fork _does_ carry the real Pyth
 `PriceInfoObject`s with genuine mainnet prices, frozen at the fork checkpoint.
 (3) Pushing **live** Hermes updates through the fork's Wormhole verification
-is proven and pinned (`deployments/mainnet-fork.json` → `pyth`, spike script
-in `sandbox/scripts/spikes/pyth/`), but the service that does it continuously
-is not built yet (SEDEFI-317, second half). Until then, on-chain Pyth prices
-are real-but-stale; trade-sim deliberately doesn't depend on them.
+was proven once and the ids are pinned (`deployments/mainnet-fork.json` →
+`pyth`), but no service does it continuously, and none is planned: nothing in
+the sandbox reads Pyth. On-chain Pyth prices are real-but-stale; trade-sim
+deliberately doesn't depend on them.
 
 **Something on the fork behaves strangely — is that known?**
 Probably: every fork defect the sandbox has hit (and its workaround) is
@@ -183,5 +185,5 @@ sui move build && sui move test
 Install the git hooks with `pre-commit install` (prettier, editorconfig,
 whitespace checks). When bumping `@mysten/sui` or `@mysten/deepbook-v3`, bump
 the pin in every `package.json` (`sandbox/`, `sandbox/dashboard/`,
-`sandbox/api/`, `examples/sandbox/`) and regenerate every lockfile together —
+`sandbox/devstack-plugins/`, `examples/sandbox/`) and regenerate every lockfile together —
 mismatched pins cause type drift between subprojects.

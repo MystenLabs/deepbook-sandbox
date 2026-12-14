@@ -6,8 +6,8 @@ item at the end). Each entry has a `devstack-patch`-labeled Linear ticket in
 the "Education around Local Forking" project (SEDEFI-447-450 and 452-454; #7 was already
 SEDEFI-358). Each entry: symptom → root cause → how the sandbox works
 around it → the upstream fix we actually want. Deep-dives live in
-[`scripts/spikes/devstack-funding/SUI-FORK-NOTES.md`](./scripts/spikes/devstack-funding/SUI-FORK-NOTES.md)
-and [`scripts/spikes/deepbook/SUI-FORK-BUG.md`](./scripts/spikes/deepbook/SUI-FORK-BUG.md).
+[`fork-notes/funding-notes.md`](./fork-notes/funding-notes.md)
+and [`fork-notes/shared-object-children-bug.md`](./fork-notes/shared-object-children-bug.md).
 
 Findings are against rev `16f1402387c7ce0f9310e57610428efec930dbf4`
 (sui main, 2026-07-08) forking mainnet unless noted; local mitigations live in the patched
@@ -55,7 +55,7 @@ Consequences hit constantly once you execute anything real: DeepBook
 `place_limit_order` aborts on the pool's `Versioned` inner; crossing certain
 pin-era makers aborts in `vec_set::remove` (the maker's account structures are
 half-materialized); the original find (shared-object variant) is
-`scripts/spikes/deepbook/SUI-FORK-BUG.md`.
+`fork-notes/shared-object-children-bug.md`.
 
 **Local:** pre-warm every needed object by id with a gRPC read first
 (`deriveDynamicFieldID` + `GetObject`); where the object set is unknowable

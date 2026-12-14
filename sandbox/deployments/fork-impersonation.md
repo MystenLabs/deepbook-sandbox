@@ -7,8 +7,10 @@ recipient. This file records the donor address(es), why they were chosen, their
 risk profile, and the sandbox-wide funding caps.
 
 Consumed by the DEEP / USDC funding-strategy plugins. The mechanism is validated
-by the spikes under `sandbox/scripts/spikes/` — DEEP transfer (`deep/`), USDC mint
-(`usdc/`), and devstack plugin authoring (`devstack-funding/`).
+by three spikes — DEEP transfer, USDC mint, and devstack plugin authoring. The
+spike scripts were removed once the plugins shipped (they are in git history
+under `sandbox/scripts/spikes/`); the surviving write-ups are in
+[`../fork-notes/`](../fork-notes/).
 
 ## DEEP donor
 
@@ -66,7 +68,7 @@ impersonates Circle's **master-minter** and mints via the stablecoin framework's
 `treasury::mint`. Native USDC on Sui is a regulated coin — the `TreasuryCap<USDC>`
 is **not** address-owned; it lives as a dynamic object field under a **shared**
 `Treasury<USDC>`, gated by a controller → minter allowlist (each minter holds a
-`MintCap`). Validated end-to-end in the USDC mint spike (`scripts/spikes/usdc/`):
+`MintCap`). Validated end-to-end in the USDC mint spike:
 impersonate the master-minter → `configure_new_controller` + `configure_minter`
 (grants a `MintCap`) → `treasury::mint`.
 
@@ -134,9 +136,8 @@ Notes:
   owner→coins index, so `listCoins` is empty) — but it does hold mainnet SUI,
   reachable by known object id. That is what the SUI donor below draws on; for
   the admin's own gas, a grant lands a fork-local coin, which IS enumerable
-  (same pattern as the spikes; see `create-pool-as-admin.mjs`, but note that
-  spike still defaults to the stale v6 package id — override via
-  `DEEPBOOK_PACKAGE_ID` or use the manifest's `latestId`).
+  (same pattern as the removed `create-pool-as-admin.mjs` spike; use the
+  manifest's `latestId` as the package id).
 
 ## SUI donor
 

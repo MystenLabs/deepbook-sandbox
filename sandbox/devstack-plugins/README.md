@@ -94,15 +94,10 @@ master-minter re-derivation are in
 (re-verify after a Circle rotation with `pnpm verify:usdc-minter`). Minting trips
 the same sui-fork `GetCoinInfo` blocker as DEEP — the patched fork is required.
 
-### Legacy `sandbox/packages/usdc/` (deferred drop)
+### Legacy `sandbox/packages/usdc/` (removed)
 
-This plugin replaces the custom `sandbox/packages/usdc/` Move package — but only
-on the **fork** runtime. The current **localnet** stack still publishes that
-package (`scripts/utils/deployer.ts`) and uses its id for pool creation + the
-faucet, so dropping it from the publish path is part of the devstack runtime
-migration (the `MoveDeployer` collapse), not this change — dropping it now would
-break `pnpm deploy-all`. The Move source stays as the localnet/escape-hatch path
-until then.
+This plugin replaced the custom `sandbox/packages/usdc/` Move package. The
+package was deleted together with the localnet publish path.
 
 **Migration plan of record** (2026-07-24 devstack-docs review, details on
 SEDEFI-326): the runtime migration builds on devstack's **first-party
@@ -249,7 +244,7 @@ CoinRegistry `Currency` object and hits an unimplemented index `todo!()` in
 `store.rs:1361`. Dashboard faucet requests and the `remainingDeep` Effect both
 touch donor coins and thus both crash a stock fork. Until sui-fork fixes that,
 the live path needs the **patched** fork image. Full report + the patch:
-[`../scripts/spikes/devstack-funding/SUI-FORK-NOTES.md`](../scripts/spikes/devstack-funding/SUI-FORK-NOTES.md).
+[`../fork-notes/funding-notes.md`](../fork-notes/funding-notes.md).
 The plugin's logic is correct and unit-tested regardless; the e2e test needs the
 patched fork.
 
@@ -301,6 +296,3 @@ from the host.
 If the donor's default coin ids ever go stale (the whale spent them), set
 `DEEP_DONOR_COIN_ID` / `SUI_GAS_COIN_ID` from
 `node scripts/refresh-donor-coins.mjs` before running.
-
-For the full manual shakedown (devstack stack + Pyth loop + the exploratory
-compose-services-on-fork pass), see [`../SMOKE-TEST.md`](../SMOKE-TEST.md).

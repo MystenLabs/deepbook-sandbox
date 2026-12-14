@@ -22,7 +22,7 @@ This project provides a toolset for reducing builder friction with one-liner dep
 
 ## File Structure
 
-Run `ls`/`find` to explore the tree. Top-level: `sandbox/` (devstack stack, `dashboard/`, `api/`, `scripts/`), `examples/sandbox/` (SDK integration examples), and `external/deepbook/` (DeepBookV3 git submodule). Subsystem-specific guidance lives in nested `CLAUDE.md` files (`sandbox/dashboard/`, `sandbox/scripts/oracle-service/`, `sandbox/scripts/market-maker/`).
+Run `ls`/`find` to explore the tree. Top-level: `sandbox/` (devstack stack, `dashboard/`, `scripts/`), `examples/sandbox/` (SDK integration examples), and `external/deepbook/` (DeepBookV3 git submodule). Subsystem-specific guidance lives in nested `CLAUDE.md` files (`sandbox/dashboard/`, `sandbox/scripts/oracle-service/`, `sandbox/scripts/market-maker/`).
 
 ## The Stack (devstack mainnet fork — single orchestrator)
 
@@ -81,7 +81,7 @@ after); `DEVSTACK_SUI_FORK_IMAGE=<ref>` pulls a prebuilt one instead.
 
 The indexer image is a local build from `sandbox/docker/deepbook-indexer-fork/`
 (submodule source + `rpc-ingestion.patch`; background in
-`sandbox/scripts/spikes/fork-indexer-checkpoints/SPIKE-NOTES.md`). devstack's
+`sandbox/fork-notes/indexer-checkpoints.md`). devstack's
 `ensureImage` can't pass `--build-context`, so the Dockerfile uses a single
 REPO-ROOT context with a `Dockerfile.dockerignore` allowlist; a COLD build is a
 full Rust release build (tens of minutes, cached after). The fork chain resumes
@@ -189,20 +189,6 @@ Test files live in `sandbox/scripts/__tests__/**/*.integration.test.ts`. The
 legacy localnet suites (deploy-pipeline, deploy-all-e2e) were deleted with the
 localnet stack (DBSF-022); CI currently runs unit tests only — fork-stack
 integration CI returns with DBSF-024/DBSF-025.
-
-## Oracle Service
-
-Pyth price-feed updater (`sandbox/scripts/oracle-service/`). Its localnet
-container is retired; the code stays pending its devstack `hostService` reshape
-(DBSF-013) — the fork carries real mainnet Pyth state, so the mock-Pyth flow is
-a fallback only. Subsystem details in `sandbox/scripts/oracle-service/CLAUDE.md`.
-
-## Market Maker
-
-Automated market maker (`sandbox/scripts/market-maker/`). Its localnet container
-is retired; the code stays pending its devstack `hostService` reshape (DBSF-022
-AC — blocked on fork gas funding, sui#27520). Config env vars (`MM_*`) in
-`sandbox/scripts/market-maker/CLAUDE.md`.
 
 ## Key Concepts
 

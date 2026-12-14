@@ -280,7 +280,7 @@ const clockNowMs = async (core: Core): Promise<bigint> => {
 // The devstack dashboard's advanceClock mutation returns ok but silently
 // no-ops against fork mode (devstack 0.7.0), so drive the fork's own CLI in
 // the container instead — it atomically bumps Clock AND seals a checkpoint
-// with the matching timestamp (see scripts/spikes/pyth/).
+// with the matching timestamp.
 const advanceClockBy = (byMs: bigint): void => {
     if (!forkContainer) return fail("fork container name unknown — forkRpcUrl() not called?");
     execFileSync(

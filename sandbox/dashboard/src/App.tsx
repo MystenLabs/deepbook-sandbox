@@ -1,5 +1,5 @@
 import { Component, type ReactNode } from "react";
-import { BrowserRouter, Routes, Route, NavLink, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, NavLink, Navigate, useLocation } from "react-router-dom";
 import { ConnectButton } from "@mysten/dapp-kit-react/ui";
 import { WalletPopover } from "@/components/wallet-popover";
 import { WalletGuard } from "@/components/wallet-guard";
@@ -7,13 +7,13 @@ import { DEV_WALLET_NAME } from "@/dapp-kit";
 import { cn } from "@/lib/utils";
 import { FaucetPage } from "@/components/faucet-page";
 import { HealthPage } from "@/components/health-page";
-import { MarketMakerPage } from "@/components/market-maker";
+import { MarketsPage } from "@/components/markets";
 import { DeploymentPage } from "@/components/deployment-page";
 import { TradingPage } from "@/components/trading";
 
 const navLinks = [
     { to: "/", label: "Health" },
-    { to: "/market-maker", label: "Market Maker" },
+    { to: "/markets", label: "Markets" },
     { to: "/trading", label: "Trading" },
     { to: "/faucet", label: "Faucet" },
     { to: "/deployment", label: "Deployment" },
@@ -111,7 +111,9 @@ function AppRoutes() {
         <RouteErrorBoundary key={location.pathname}>
             <Routes>
                 <Route path="/" element={<HealthPage />} />
-                <Route path="/market-maker" element={<MarketMakerPage />} />
+                <Route path="/markets" element={<MarketsPage />} />
+                {/* The page was called "Market Maker" before the MM service was retired. */}
+                <Route path="/market-maker" element={<Navigate to="/markets" replace />} />
                 <Route path="/trading" element={<TradingPage />} />
                 <Route path="/faucet" element={<FaucetPage />} />
                 <Route path="/deployment" element={<DeploymentPage />} />

@@ -12,7 +12,5 @@
         "allowImportingTsExtensions": true
     },
     "include": ["scripts/**/*"],
-    // Spikes are frozen exploration records with their own (absent) dep
-    // trees — excluding them makes `pnpm exec tsc` a usable gate.
-    "exclude": ["node_modules", "dist", "scripts/spikes"]
+    "exclude": ["node_modules", "dist"]
 }
