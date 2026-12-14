@@ -165,12 +165,12 @@ pnpm stack:wipe   # devstack wipe --stack deepbook-sandbox (wipe ignores the con
 ```
 
 - Stack name `deepbook-sandbox` (override: `SANDBOX_STACK`); image precedence
-  as in the scripts: `DEVSTACK_SUI_FORK_IMAGE` (pull) → `FORK_IMAGE_CONTEXT` /
-  default patched context (build) → devstack default (STOCK — survives
-  boot-and-teardown checks like the smoke, but a sustained stack crashes
-  seconds after boot when the funding members' donor-coin reads hit the
-  fork's unimplemented store path; the patched image is required for real
-  sessions. See the Known blocker below).
+  as in the scripts: `DEVSTACK_SUI_FORK_IMAGE` (pull) → `FORK_IMAGE_CONTEXT`
+  (build) → the committed patched context `../docker/sui-fork-patched`
+  (build, cached after the first boot). The stack never uses devstack's STOCK
+  fork build: a sustained stock stack crashes seconds after boot when the
+  funding members' donor-coin reads hit the fork's unimplemented store path.
+  See the Known blocker below.
 - Deliberately not composed yet: the oracle hostService (SEDEFI-317) and the
   create-sandbox-pool action (SEDEFI-324) — additive when their tickets land.
 - Smoke: `pnpm smoke` here, or `pnpm test:integration devstack-up` from
@@ -279,13 +279,13 @@ pnpm test                         # unit tests (stubbed fork sdk.core); excludes
 pnpm test:e2e
 
 # Skip the source build with a prebuilt patched image (the CI path — push the
-# image built by build-patched-fork.sh to a registry once, then):
+# image built by ../docker/sui-fork-patched/build.sh to a registry once, then):
 # DEVSTACK_SUI_FORK_IMAGE=<registry-ref> pnpm test:e2e
 # (Must be set explicitly — devstack ignores this env var when the config passes
 # an explicit image.build, so our configs resolve the precedence themselves.)
 
 # Override the fork image build context if needed:
-# FORK_IMAGE_CONTEXT=/abs/path/to/images pnpm test:e2e
+# FORK_IMAGE_CONTEXT=/abs/path/to/context pnpm test:e2e
 ```
 
 `pnpm test:e2e` uses `@mysten-incubation/devstack/vitest`: a `globalSetup`

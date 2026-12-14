@@ -3,10 +3,10 @@
 // panel shows DEEP + USDC (editable amounts) + SUI; alice is pre-funded with both.
 //
 //   nvm use 24
-//   FORK_IMAGE_CONTEXT="$PWD/../scripts/spikes/devstack-funding/.fork-patched/images" \
 //   pnpm dashboard:up
 //
-// Or, with a prebuilt patched image (skips the source build):
+// Builds the committed patched fork context (../docker/sui-fork-patched) by
+// default. Or, with a prebuilt patched image (skips the source build):
 //   DEVSTACK_SUI_FORK_IMAGE=<registry-ref> pnpm dashboard:up
 //
 // Then open the printed http://127.0.0.1:<port>/ URL. Ctrl+C to stop.
@@ -15,8 +15,8 @@
 
 import { Effect, Exit } from "effect";
 import { inspect } from "node:util";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { execSync } from "node:child_process";
 
 import { account, coin, dashboard, defineDevstack, sui } from "@mysten-incubation/devstack";
@@ -37,7 +37,14 @@ const STACK = process.env.DASHBOARD_STACK ?? "deep-dashboard";
 const DIST = resolve("node_modules/@mysten-incubation/devstack/dist");
 const { runStack } = await import(pathToFileURL(DIST + "/api/run-stack.mjs").href);
 
-const ctx = process.env.FORK_IMAGE_CONTEXT?.trim();
+const PATCHED_FORK_CONTEXT = resolve(
+    dirname(fileURLToPath(import.meta.url)),
+    "..",
+    "..",
+    "docker",
+    "sui-fork-patched",
+);
+const ctx = process.env.FORK_IMAGE_CONTEXT?.trim() || PATCHED_FORK_CONTEXT;
 // Prebuilt patched image ref (skips the source build entirely; wins over
 // FORK_IMAGE_CONTEXT). devstack ignores this env var when an explicit
 // `image.build` is passed, so we resolve the precedence ourselves.
@@ -49,10 +56,10 @@ const FORK_REV = process.env.SUI_FORK_REV ?? "16f1402387c7ce0f9310e57610428efec9
 // Checkpoint pin — required again since mainnet's protocol-130 framework
 // (2026-07-31); defaults to a pre-upgrade checkpoint. See ../fork-checkpoint.ts.
 const checkpoint = resolveForkCheckpoint(process.env.FORK_CHECKPOINT);
-// Precedence: prebuilt pull > patched build context > devstack default build.
-let imageOpt = {};
-if (pulled) imageOpt = { image: { pull: pulled } };
-else if (ctx) imageOpt = { image: { build: { context: ctx, dockerfile: "sui-fork/Dockerfile" } } };
+// Precedence: prebuilt pull > FORK_IMAGE_CONTEXT > the committed patched context.
+const imageOpt = pulled
+    ? { image: { pull: pulled } }
+    : { image: { build: { context: ctx, dockerfile: "sui-fork/Dockerfile" } } };
 
 const suiRef = sui({
     mode: "fork",

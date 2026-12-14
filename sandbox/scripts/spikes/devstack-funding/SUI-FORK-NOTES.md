@@ -181,18 +181,12 @@ the aborts removed:
 
 Run it: `FORK_IMAGE_CONTEXT="$PWD/.fork-patched/images" pnpm devstack up`.
 
-### Building the patched image (local source)
+### Building the patched image
 
-`./build-patched-fork.sh` builds the patched image from a **local** sui checkout
-(`git archive <rev>` → the build context), then `docker build`s it. This avoids
-cloning the multi-GB sui monorepo inside Docker (which drops on a flaky
-connection); only cargo's crate/git-deps still need the network during the
-`cargo build`. Building to completion populates BuildKit's layer cache, so a
-later `pnpm test:e2e` reuses the cargo layer instead of recompiling (~20-30 min).
-
-```bash
-SUI_REPO=/path/to/sui SUI_FORK_REV=<rev> ./build-patched-fork.sh
-# default rev = b124567746… (the merge commit of MystenLabs/sui#26966); pass
-# origin/main for the latest. The .fork-patched/images Dockerfile COPYs the
-# generated sui-fork/sui-src.tar instead of cloning.
-```
+The patched build context is now committed at
+[`sandbox/docker/sui-fork-patched/`](../../../docker/sui-fork-patched/README.md)
+(it used to live only in the gitignored `.fork-patched/` here). The stack
+config builds it on first boot; `build.sh` in that directory builds and tags it
+by hand. The Dockerfile downloads a GitHub tarball of `SUI_FORK_REV` instead of
+cloning the sui monorepo, and `patch-fork.py` applies the stub and
+`availableRange` patches described above.

@@ -11,8 +11,8 @@ and [`scripts/spikes/deepbook/SUI-FORK-BUG.md`](./scripts/spikes/deepbook/SUI-FO
 
 Findings are against rev `16f1402387c7ce0f9310e57610428efec930dbf4`
 (sui main, 2026-07-08) forking mainnet unless noted; local mitigations live in the patched
-image context (`scripts/spikes/devstack-funding/.fork-patched/images/sui-fork/`,
-gitignored — the Dockerfile applies the patches at build time).
+image context ([`docker/sui-fork-patched/`](./docker/sui-fork-patched/README.md)
+— `patch-fork.py` applies the patches at build time).
 
 | #   | Issue                                                | Blast radius                                 | Local mitigation                            | Upstream status                             |
 | --- | ---------------------------------------------------- | -------------------------------------------- | ------------------------------------------- | ------------------------------------------- |

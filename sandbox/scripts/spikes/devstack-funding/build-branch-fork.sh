@@ -3,7 +3,7 @@
 # `fork-rpc-store-simulate-transaction` (MystenLabs/sui#27520) — the sui-fork
 # storage rewrite that embeds the real sui-rpc-store indexer and removes the
 # `todo!()` index stubs (the GetCoinInfo abort that blocks DEEP/USDC funding;
-# see SUI-FORK-NOTES.md). Unlike build-patched-fork.sh, NO source patch is
+# see SUI-FORK-NOTES.md). Unlike sandbox/docker/sui-fork-patched, NO source patch is
 # applied — the fix is upstream code.
 #
 # NOTE (2026-08-04): the branch head (eb46537f) builds fine but ABORTS during
@@ -61,7 +61,7 @@ git -C "$SUI_REPO" cat-file -e "$RESOLVED:crates/sui-fork/src/store.rs" || {
 }
 if git -C "$SUI_REPO" show "$RESOLVED:crates/sui-fork/src/store.rs" | grep -q 'todo!("not supported yet")'; then
   echo "ERROR: store.rs at $RESOLVED still has the todo!(\"not supported yet\") index stubs —" >&2
-  echo "       this rev predates the fix; use build-patched-fork.sh instead" >&2
+  echo "       this rev predates the fix; use sandbox/docker/sui-fork-patched instead" >&2
   exit 1
 fi
 

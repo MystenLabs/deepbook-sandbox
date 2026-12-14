@@ -5,7 +5,7 @@
 //
 // Requires a fork that survives non-SUI coin execution. A STOCK sui-fork aborts
 // (the get_coin_info blocker — see ../deep-funding.ts), so this defaults to the
-// PATCHED fork image (scripts/spikes/devstack-funding/.fork-patched/images);
+// PATCHED fork image (sandbox/docker/sui-fork-patched);
 // override the build context via FORK_IMAGE_CONTEXT if needed.
 
 import { dirname, resolve } from "node:path";
@@ -33,7 +33,7 @@ const USDC_MINTER =
 const HERE = dirname(fileURLToPath(import.meta.url));
 const forkImageContext =
     process.env.FORK_IMAGE_CONTEXT?.trim() ||
-    resolve(HERE, "..", "..", "scripts", "spikes", "devstack-funding", ".fork-patched", "images");
+    resolve(HERE, "..", "..", "docker", "sui-fork-patched");
 // Build the fork binary from a sui rev whose MAX_PROTOCOL_VERSION covers current
 // mainnet (protocol 128 as of 2026-07-08); passed to the patched Dockerfile as
 // SUI_FORK_REV. This rev (16f1402387, sui main) is protocol max 130; devstack's

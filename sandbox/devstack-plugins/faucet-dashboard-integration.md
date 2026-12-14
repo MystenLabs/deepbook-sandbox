@@ -86,7 +86,7 @@ mints, so there's no donor balance to drain.)
 
 ```bash
 nvm use 24
-FORK_IMAGE_CONTEXT="$PWD/../scripts/spikes/devstack-funding/.fork-patched/images" \
+FORK_IMAGE_CONTEXT="$PWD/../docker/sui-fork-patched" \
 pnpm verify:dashboard-faucet
 ```
 

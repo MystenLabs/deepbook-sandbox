@@ -175,7 +175,7 @@ one-line `sed` in the bundled `Dockerfile`) — the validated workaround; see
 | `devstack.config.ts`             | The stack: `sui({ mode: 'fork', upstream: 'mainnet' })` + the funding plugin + `coin.known(DEEP)` + `account('alice', { funding })`.                                                                                                        |
 | `funding-plugin.ts`              | The custom plugin — `ctx.provides({ kind: 'strategy-contributor', capabilityKey: 'coinType:<DEEP>', … })` whose body re-implements the fork-impersonation transfer. The reference shape the DEEP/USDC funding-strategy plugins will follow. |
 | `SUI-FORK-NOTES.md`              | sui-fork bug report (`get_coin_info` `todo!()`) — the blocker for live non-SUI fork funding.                                                                                                                                                |
-| `.fork-patched/`                 | Patched fork-image build context (gitignored) used to validate the transfer past the sui-fork bug.                                                                                                                                          |
+| `.fork-patched/`                 | Patched fork-image build context (gitignored) used to validate the transfer past the sui-fork bug. The maintained recipe now lives in `sandbox/docker/sui-fork-patched/`.                                                                   |
 | `package.json` / `tsconfig.json` | Pin `@mysten-incubation/devstack@0.3.0`; `tsc --noEmit` type-checks the config + plugin against the real types.                                                                                                                             |
 
 ## Status / how to run
